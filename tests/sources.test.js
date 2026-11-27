@@ -37,7 +37,7 @@ test('Star History parses the four views as data without executing the delivered
   assert.equal(result.weekly[0].new_stars, 100)
   assert.equal(result.allTime[0].rank_change, -2)
   assert.equal(result.random.length, 20)
-  assert.equal(result.period, 'Nov 19, 2026 – Nov 25, 2026')
+  assert.deepEqual(result.period, [Date.UTC(2026, 10, 19), Date.UTC(2026, 10, 25)])
   assert.deepEqual(result.pyramid, [{ threshold: 100_000, label: '100K+', count: 10 }])
   assert.equal(result.total, 9_000)
   assert.throws(() => parseStarHistory('[]'), /format changed/)
@@ -93,9 +93,9 @@ test('GitHub uses full_name, correctly scopes each topic and paginates via the p
 
 test('invalid feed requests and malformed cursors never call a source', async () => {
   const handler = createHandler({ fetcher: () => assert.fail('Unexpected source request') })
-  assert.equal((await handler()).ok, false)
+  assert.deepEqual(await handler(), { ok: false, code: 'invalidRequest' })
   assert.equal((await handler({ feed: '__proto__' })).ok, false)
-  assert.equal((await handler({ feed: 'weekly', page: 0 })).ok, false)
+  assert.deepEqual(await handler({ feed: 'weekly', page: 0 }), { ok: false, code: 'invalidSearch' })
   assert.equal((await handler({ feed: 'clawhub', cursor: 'a'.repeat(2049) })).ok, false)
   assert.equal((await handler({ feed: 'weekly', query: [] })).ok, false)
   assert.equal((await handler({ feed: 'weekly', query: 'a'.repeat(101) })).ok, false)
@@ -141,7 +141,9 @@ test('the official DSH view reads localized official catalog metadata from the c
   const handler = createHandler({
     fetcher: () => assert.fail('The official catalog is local'),
     listBundles: async () => [
-      { name: '@deepseek-ai/dsh-test', official: true, enabled: true, version: '1.2.3', meta: { title: { zh: '官方标题', en: 'Official' } } },
+      { name: '@deepseek-ai/dsh-test', official: true, enabled: true, version: '1.2.3', meta: {
+        title: { 'zh-CN': '官方标题', en: 'Official' }, description: { zh: '示例插件', en: 'Example plugin' },
+      } },
       { name: '@agents-anywhere/dsh-bridge-next', official: true, optional: true },
       { name: '@deepseek-ai/dsh-unlisted', optional: true },
       { name: 'community-plugin', official: false },
@@ -150,9 +152,15 @@ test('the official DSH view reads localized official catalog metadata from the c
   const result = await handler({ feed: 'dsh-official' })
   assert.equal(result.ok, true)
   assert.equal(result.items.length, 1)
-  assert.equal(result.items[0].title, '官方标题')
-  assert.equal(result.items[0].detail, '已启用 · 1.2.3')
+  assert.deepEqual(result.items[0].title, { 'zh-cn': '官方标题', zh: '官方标题', en: 'Official' })
+  assert.deepEqual(result.items[0].description, { zh: '示例插件', en: 'Example plugin' })
+  assert.deepEqual(result.items[0].status, {
+    en: 'Enabled', zh: '已启用', ja: '有効', es: 'Activado', fr: 'Activé', de: 'Aktiviert', ru: 'Включён', pt: 'Ativado',
+  })
+  assert.equal(result.items[0].detail, '1.2.3')
   assert.equal((await handler({ feed: 'dsh-official', query: '官方 ＤＳＨ－ＴＥＳＴ' })).items.length, 1)
+  assert.equal((await handler({ feed: 'dsh-official', query: 'Enabled Example' })).items.length, 1)
+  assert.equal((await handler({ feed: 'dsh-official', query: 'Aktiviert' })).items.length, 1)
   assert.deepEqual((await handler({ feed: 'dsh-official', query: 'agents-anywhere' })).items, [])
 })
 

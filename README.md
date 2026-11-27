@@ -2,8 +2,8 @@
 
 <h1>✦ Super-Star</h1>
 <p><strong>在 DSH 里发现 GitHub 项目、Agent Skills、MCP 服务和插件。</strong></p>
-<p>五类榜单 · 分来源搜索 · 滚动加载 · GitHub Star 曲线对比</p>
-<p><a href="#安装">安装</a> · <a href="#榜单与数据来源">榜单与数据来源</a> · <a href="#开发与验证">开发与验证</a></p>
+<p>五类榜单 · 分来源搜索 · 滚动加载 · GitHub Star 曲线对比 · 八种界面语言</p>
+<p><a href="#安装">安装</a> · <a href="#界面语言">界面语言</a> · <a href="#榜单与数据来源">榜单与数据来源</a> · <a href="#开发与验证">开发与验证</a></p>
 
 </div>
 
@@ -23,17 +23,23 @@ cd dsh-super-star
 npm pack
 ```
 
-- **DSH Desktop** — 在 **插件 → 添加插件** 输入 `file:` 加上生成的 `dsh-super-star-0.2.0.tgz` 的绝对路径。安装完成后点 **立即启用**。
+- **DSH Desktop** — 在 **插件 → 添加插件** 输入 `file:` 加上生成的 `dsh-super-star-0.4.0.tgz` 的绝对路径。安装完成后点 **立即启用**。
 - **DSH Web** — 在插件目录运行以下命令。
 
 ```sh
-dsh plugin --profile web add "file:./dsh-super-star-0.2.0.tgz"
+dsh plugin --profile web add "file:./dsh-super-star-0.4.0.tgz"
 dsh web
 ```
 
 启用后，从 DSH 左栏打开 **Super-Star**。
 
-从旧包名 `dsh-super-start` 升级时，在当前 profile 卸载旧插件，再安装并启用新包。
+升级时，先在当前 DSH profile 卸载旧版 Super-Star（旧包名为 `dsh-super-start`），再安装并启用新包。
+
+## 界面语言
+
+Super-Star 支持 **简体中文、英语、日语、西班牙语、法语、德语、俄语和巴西葡萄牙语**。在 DSH 的 **设置 → 通用 → 语言** 切换后，插件界面立即更新，并保留当前榜单和搜索词。
+
+未手动选择语言时，DSH Desktop 跟随系统语言偏好，DSH Web 跟随浏览器语言偏好。日期和数字按当前语言格式显示，缺少的界面译文回退到英语。官方插件条目使用其提供的译文，外部榜单保留来源发布的内容。
 
 ## 榜单与数据来源
 
@@ -60,4 +66,6 @@ npm test
 npm pack --dry-run
 ```
 
-在 **DSH Web 0.2.2-rc.5** 和 **Windows DSH NEXT 2.0.24** 中实测了新包安装、左栏入口和五个菜单的搜索。Web 实测还覆盖了搜索结果的滚动加载、空结果和清除搜索。
+在 **DSH Web 0.2.2-rc.5** 和 **Windows DSH NEXT 2.0.24** 中验证了安装、左栏入口和五个菜单的搜索。Web 实测还覆盖了滚动加载、空结果和清除搜索。
+
+在 **Windows DSH NEXT 2.0.24** 中逐一切换了 v0.4.0 的八种界面语言，验证菜单、搜索框和周榜标题更新，且搜索词可以保留。

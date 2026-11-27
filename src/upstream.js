@@ -22,11 +22,12 @@ export function parseStarHistory(source) {
   if (!raw) throw new Error('Star History random selection format changed')
   const dates = source.slice(Math.max(0, weekly.index - 125), weekly.index)
     .match(/[A-Z][a-z]{2} \d{1,2}, \d{4}/g)?.slice(-2)
+  const [start, end] = dates?.map(date => Date.parse(date + ' UTC')) ?? []
   return {
     weekly: weekly.items, allTime: allTime.items, random: JSON.parse('[' + raw + ']'),
     pyramid: tiers.items.filter(item => item.threshold > 1),
     total: tiers.items.find(item => item.threshold === 1)?.count,
-    period: dates?.length === 2 ? dates.join(' – ') : undefined,
+    period: Number.isFinite(start) && Number.isFinite(end) && start <= end ? [start, end] : undefined,
   }
 }
 

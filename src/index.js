@@ -6,11 +6,11 @@ export const inject = ['connection']
 export function createHandler(options = {}) {
   const sources = createSources(options)
   return async (input, signal) => {
-    if (!input || typeof input !== 'object') return { ok: false, message: '榜单请求无效。' }
+    if (!input || typeof input !== 'object') return { ok: false, code: 'invalidRequest' }
     const { feed, page = 1, cursor = '', query = '' } = input
     if (!sources.has(feed) || !Number.isSafeInteger(page) || page < 1 || page > 100
       || typeof cursor !== 'string' || cursor.length > 2048 || typeof query !== 'string' || query.length > 100) {
-      return { ok: false, message: '榜单搜索或分页参数无效。' }
+      return { ok: false, code: 'invalidSearch' }
     }
     try {
       signal?.throwIfAborted()
@@ -20,7 +20,7 @@ export function createHandler(options = {}) {
     } catch (error) {
       if (signal?.aborted) throw error
       options.onError?.(error)
-      return { ok: false, message: '数据源暂时不可用。可以重试，或打开来源页面查看。' }
+      return { ok: false, code: 'sourceUnavailable' }
     }
   }
 }

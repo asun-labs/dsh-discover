@@ -1,6 +1,6 @@
 {
   "name": "dsh-super-star",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "description": "Super-Star · GitHub、Skills、MCP 与 DSH 插件榜单",
   "repository": {
     "type": "git",
@@ -26,7 +26,8 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-ui-renderer",
-        "@deepseek-ai/dsh-client-ui-layout"
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-locale"
       ]
     }
   }

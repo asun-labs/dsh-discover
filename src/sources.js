@@ -10,6 +10,19 @@ const COMMUNITY = 'https://awesome-dsh-plugin.com'
 const npm = 'https://www.npmjs.com/package/'
 const repoPattern = /^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i
 const skillSourcePattern = /^[\w.-]+(?:\/[\w.-]+)?$/
+const bundleStatus = {
+  enabled: {
+    en: 'Enabled', zh: '已启用', ja: '有効', es: 'Activado', fr: 'Activé', de: 'Aktiviert', ru: 'Включён', pt: 'Ativado',
+  },
+  available: {
+    en: 'Available to enable', zh: '可启用', ja: '有効化できます', es: 'Disponible para activar',
+    fr: 'Peut être activé', de: 'Kann aktiviert werden', ru: 'Можно включить', pt: 'Disponível para ativação',
+  },
+  onDemand: {
+    en: 'Install on demand', zh: '可按需安装', ja: '必要に応じてインストール', es: 'Instalación bajo demanda',
+    fr: 'Installation à la demande', de: 'Bei Bedarf installieren', ru: 'Установка по запросу', pt: 'Instalação sob demanda',
+  },
+}
 
 const asText = (value, limit = 340) => typeof value === 'string' ? value.trim().slice(0, limit) : ''
 const metric = value => Number.isSafeInteger(value) && value >= 0 ? value : undefined
@@ -24,7 +37,7 @@ function link(value) {
 }
 
 function row(id, title, href, extra = {}) {
-  if (id && title && href) return { id, title: asText(title, 180), href, ...extra }
+  if (id && title && href) return { id, title: localized(title, id, 180), href, ...extra }
 }
 
 function repos(rows, weekly = false) {
@@ -51,7 +64,9 @@ function matching(items, query) {
   if (!query) return items
   const words = query.normalize('NFKC').trim().toLowerCase().split(/\s+/)
   return items.filter(item => {
-    const text = [item.id, item.title, item.subtitle, item.description, item.detail].join(' ').normalize('NFKC').toLowerCase()
+    const text = [item.id, item.title, item.subtitle, item.description, item.status, item.detail]
+      .flatMap(value => typeof value === 'object' && value ? Object.values(value) : [value])
+      .join(' ').normalize('NFKC').toLowerCase()
     return words.every(word => text.includes(word))
   })
 }
@@ -74,10 +89,14 @@ function clawhubRow(item) {
   })
 }
 
-function localized(value) {
-  if (typeof value === 'string') return asText(value)
-  if (!value || typeof value !== 'object') return ''
-  return asText(value.zh ?? value['zh-CN'] ?? value.en ?? value.fallback)
+function localized(value, fallback, limit) {
+  if (!value || typeof value !== 'object') return asText(value, limit) || fallback
+  const translations = Object.fromEntries(Object.entries(value)
+    .map(([locale, text]) => [locale.toLowerCase(), asText(text, limit)])
+    .filter(([, text]) => text))
+  if (!translations.zh && translations['zh-cn']) translations.zh = translations['zh-cn']
+  translations.en ||= asText(value.fallback, limit) || fallback
+  return translations
 }
 
 export function createSources({ fetcher = fetch, signal, listBundles, random = Math.random } = {}) {
@@ -108,7 +127,7 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
     const response = await fetcher(url, {
       redirect: 'error',
       signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-      headers: { Accept: accept, 'User-Agent': 'dsh-super-star/0.2' },
+      headers: { Accept: accept, 'User-Agent': 'dsh-super-star/0.4' },
     })
     if (!response.ok || !response.body || Number(response.headers.get('content-length')) > MAX_BYTES) {
       await response.body?.cancel()
@@ -255,10 +274,10 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
       const bundles = await listBundles()
       // Desktop distributions can mark their own bundled integrations as official.
       const items = bundles.filter(item => item.official === true && item.name.startsWith('@deepseek-ai/')).map(item => {
-        const status = item.enabled ? '已启用' : item.availability === 'missing' ? '可按需安装' : '可启用'
-        return row(item.name, localized(item.meta?.title) || item.name, npm + item.name, {
-          subtitle: asText(item.name), description: localized(item.meta?.description) || asText(item.description),
-          detail: [status, item.version].filter(Boolean).join(' · '),
+        const status = item.enabled ? 'enabled' : item.availability === 'missing' ? 'onDemand' : 'available'
+        return row(item.name, item.meta?.title || item.name, npm + item.name, {
+          subtitle: asText(item.name), description: localized(item.meta?.description, asText(item.description)),
+          status: bundleStatus[status], detail: asText(item.version),
         })
       }).filter(Boolean)
       return pageOf(matching(items, query), page)
