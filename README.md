@@ -1,6 +1,7 @@
 <div align="center">
 
 <h1>✦ Super-Star</h1>
+<p><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 <p><strong>在 DSH 里发现 GitHub 项目、Agent Skills、MCP 服务和插件。</strong></p>
 <p>五类榜单 · 分来源搜索 · 滚动加载 · GitHub Star 曲线对比 · 八种界面语言</p>
 <p><a href="#安装">安装</a> · <a href="#界面语言">界面语言</a> · <a href="#榜单与数据来源">榜单与数据来源</a> · <a href="#开发与验证">开发与验证</a></p>
