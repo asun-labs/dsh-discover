@@ -23,11 +23,13 @@ test('the host registers one exact route on the DSH owner-authenticated shared c
     connection: { fetch: { register(value) { route = value } } },
     get: name => name === 'pluginManager' ? { listBundles: async () => [{ name: '@deepseek-ai/dsh-test', official: true }] } : undefined,
   })
-  assert.equal(route.path, '/api/dsh-super-start.list')
+  assert.equal(route.path, '/api/dsh-super-star.list')
   assert.deepEqual(route.methods, ['GET'])
-  const response = await route.fetch(new Request('http://127.0.0.1/api/dsh-super-start.list?feed=dsh-official'))
+  const response = await route.fetch(new Request('http://127.0.0.1/api/dsh-super-star.list?feed=dsh-official&q=DSH-TEST'))
   assert.equal(response.headers.get('cache-control'), 'no-store')
   assert.equal((await response.json()).items[0].title, '@deepseek-ai/dsh-test')
+  const missing = await route.fetch(new Request('http://127.0.0.1/api/dsh-super-star.list?feed=dsh-official&q=missing'))
+  assert.deepEqual((await missing.json()).items, [])
 })
 
 test('Star History parses the four views as data without executing the delivered module', () => {
@@ -60,6 +62,9 @@ test('weekly, random and all-time reuse the deployment snapshot and paginate', a
   assert.notEqual(random.items[0].id, first.items[0].id)
   assert.equal((await sources.list('all-time', 1, '')).items[0].score, 1000)
   assert.equal((await sources.list('pyramid', 1, '')).items[0].score, 10)
+  const matches = await sources.list('weekly', 1, '', 'SAMPLE/REPO-19')
+  assert.deepEqual(matches.items.map(item => item.id), ['sample/repo-19'])
+  assert.equal(matches.more, false)
 })
 
 test('GitHub uses full_name, correctly scopes each topic and paginates via the public API', async () => {
@@ -74,11 +79,12 @@ test('GitHub uses full_name, correctly scopes each topic and paginates via the p
     })
   } })
   for (const [feed, topic] of [['ai', 'ai-agent'], ['mcp-stars', 'mcp-server'], ['dsh-community', 'dsh-plugin']]) {
-    const result = await handler({ feed, page: 2 })
+    const result = await handler({ feed, page: 2, query: 'git topic:override' })
     assert.equal(result.ok, true)
     assert.equal(result.more, false)
     assert.deepEqual(result.items.map(item => [item.title, item.href, item.score]), [['repo', 'https://github.com/sample/repo', 120]])
     assert.match(calls.at(-1).searchParams.get('q'), new RegExp('topic:' + topic))
+    assert.match(calls.at(-1).searchParams.get('q'), /in:name,description "git" "topic" "override"$/)
     assert.equal(calls.at(-1).searchParams.get('page'), '2')
     assert.equal(calls.at(-1).searchParams.get('sort'), 'stars')
   }
@@ -91,6 +97,8 @@ test('invalid feed requests and malformed cursors never call a source', async ()
   assert.equal((await handler({ feed: '__proto__' })).ok, false)
   assert.equal((await handler({ feed: 'weekly', page: 0 })).ok, false)
   assert.equal((await handler({ feed: 'clawhub', cursor: 'a'.repeat(2049) })).ok, false)
+  assert.equal((await handler({ feed: 'weekly', query: [] })).ok, false)
+  assert.equal((await handler({ feed: 'weekly', query: 'a'.repeat(101) })).ok, false)
 })
 
 test('each cursor stays scoped to a fixed endpoint and repeated cursors terminate pagination', async () => {
@@ -144,6 +152,8 @@ test('the official DSH view reads localized official catalog metadata from the c
   assert.equal(result.items.length, 1)
   assert.equal(result.items[0].title, '官方标题')
   assert.equal(result.items[0].detail, '已启用 · 1.2.3')
+  assert.equal((await handler({ feed: 'dsh-official', query: '官方 ＤＳＨ－ＴＥＳＴ' })).items.length, 1)
+  assert.deepEqual((await handler({ feed: 'dsh-official', query: 'agents-anywhere' })).items, [])
 })
 
 test('third-party catalog ranks public records by 30-day downloads and filters official entries', async () => {
@@ -157,6 +167,71 @@ test('third-party catalog ranks public records by 30-day downloads and filters o
   const { items } = await sources.list('dsh-catalog', 1, '')
   assert.deepEqual(items.map(item => [item.title, item.score]), [['first', 500], ['second', 100]])
   assert.equal(items[0].description, 'Plugin & source')
+})
+
+test('Skills.sh and ClawHub search their catalogs and paginate one result set per keyword', async () => {
+  const calls = []
+  const skills = Array.from({ length: 15 }, (_, i) => ({
+    source: 'example/collection', skillId: 'skill-' + i, name: 'Skill ' + i, installs: i,
+  }))
+  const clawhub = {
+    source: 'clawhub', ownerHandle: 'owner', slug: 'sample', displayName: 'Sample', downloads: 42,
+  }
+  const sources = createSources({ fetcher: async value => {
+    const url = new URL(value)
+    calls.push(url)
+    const query = url.searchParams.get('q')
+    if (url.hostname === 'www.skills.sh') return response({ skills: query === 'docs' ? skills : [] })
+    return response({ results: [clawhub, { ...clawhub, slug: 'different-site', source: 'skills-sh' }] })
+  } })
+  assert.equal((await sources.list('skills-sh', 1, '', 'docs')).items.length, 12)
+  assert.equal((await sources.list('skills-sh', 2, '', 'docs')).items[0].title, 'Skill 12')
+  assert.deepEqual((await sources.list('skills-sh', 1, '', 'other')).items, [])
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0].pathname, '/api/search')
+  const matched = await sources.list('clawhub', 1, '', 'sample')
+  assert.deepEqual(matched.items.map(({ href, score }) => [href, score]), [['https://clawhub.ai/owner/skills/sample', 42]])
+  assert.equal(calls[2].pathname, '/api/v1/search')
+  assert.equal(calls[2].searchParams.get('nonSuspiciousOnly'), 'true')
+})
+
+test('Glama and MCP Registry forward search and keep the registry cursor tied to its keyword', async () => {
+  const calls = []
+  const sources = createSources({ fetcher: async value => {
+    const url = new URL(value)
+    calls.push(url)
+    if (url.hostname === 'glama.ai') {
+      return response('<section aria-label="MCP servers matching the search criteria"><p>No results</p></section>')
+    }
+    return response({
+      servers: [{ server: { name: 'example/playwright', title: 'Playwright' } }],
+      metadata: { nextCursor: 'cursor-2' },
+    })
+  } })
+  assert.deepEqual((await sources.list('glama', 1, '', 'not-found')).items, [])
+  assert.equal(calls[0].searchParams.get('query'), 'not-found')
+  const first = await sources.list('mcp-registry', 1, '', 'playwright')
+  await sources.list('mcp-registry', 2, first.cursor, 'playwright')
+  await sources.list('mcp-registry', 1, '', 'other')
+  assert.deepEqual(calls.slice(1).map(url => [url.searchParams.get('search'), url.searchParams.get('cursor')]),
+    [['playwright', null], ['playwright', 'cursor-2'], ['other', null]])
+})
+
+test('third-party search finds entries beyond the download leaderboard without fabricating metrics', async () => {
+  const html = '<script type="application/ld+json">' + JSON.stringify({
+    '@type': 'ItemList',
+    itemListElement: [
+      { name: 'example/leader', url: 'https://github.com/example/leader' },
+      { name: 'example/deep-plugin', url: 'https://github.com/example/deep-plugin' },
+      { name: 'deepseek-ai/deep-plugin', url: 'https://github.com/deepseek-ai/deep-plugin' },
+    ],
+  }) + '</script><ol id="dex" data-catalog="/catalog.json">' +
+    '<li class="card" data-name="leader" data-dl="100"><h3><a href="/p/example/leader/">Leader</a></h3></li></ol>'
+  const sources = createSources({ fetcher: async () => response(html) })
+  assert.equal((await sources.list('dsh-catalog', 1, '')).items.length, 1)
+  const matches = await sources.list('dsh-catalog', 1, '', 'deep-plugin')
+  assert.deepEqual(matches.items.map(({ href, score }) => [href, score]), [['https://github.com/example/deep-plugin', undefined]])
+  assert.equal((await sources.list('dsh-catalog', 1, '', 'leader')).items.length, 1)
 })
 
 test('a failed source response can be retried independently', async () => {

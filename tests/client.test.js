@@ -38,16 +38,16 @@ test('client entry registers DSH slots, reads the shared API route and disposes 
       },
     },
   })
-  assert.equal(records[0].options.key, 'dsh-super-start')
+  assert.equal(records[0].options.key, 'dsh-super-star')
   assert.equal(records[0].options.name, 'main')
   assert.equal(records[1].options.name, 'sidebar.panellist')
-  assert.equal(records[1].options.label, 'Super-Start')
+  assert.equal(records[1].options.label, 'Super-Star')
   assert.equal(style.dataset.plugin, manifest.name)
-  const payload = { feed: 'weekly', page: 1, cursor: '' }
+  const payload = { feed: 'weekly', page: 2, cursor: 'a&b', query: '终端 git' }
   const signal = new AbortController().signal
   const result = await records[0].component().props.load(payload, signal)
   assert.equal(result.ok, true)
-  assert.deepEqual(calls, [['api/dsh-super-start.list?feed=weekly&page=1&cursor=', signal]])
+  assert.deepEqual(calls, [['api/dsh-super-star.list?feed=weekly&page=2&cursor=a%26b&q=%E7%BB%88%E7%AB%AF+git', signal]])
   for (const dispose of effects.reverse()) dispose()
   assert.equal(records.length, 0)
   assert.equal(styles.length, 0)

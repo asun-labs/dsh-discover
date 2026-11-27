@@ -50,8 +50,15 @@ export function parseGlama(html) {
   const listings = html.slice(start, end)
   const items = [...listings.matchAll(/<h2\b[^>]*>\s*<a\b[^>]*href="(\/mcp\/servers\/[\w.-]+\/[\w.-]+)"[^>]*>([^<]+)<\/a>/g)]
     .map(([, path, title]) => ({ path, title: decodeTitle(title) }))
-  if (!items.length) throw new Error('Glama directory returned no listings')
   return items
+}
+
+export function parseCommunityIndex(html) {
+  for (const [, script] of html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)) {
+    const data = JSON.parse(script)
+    if (data['@type'] === 'ItemList' && Array.isArray(data.itemListElement)) return data.itemListElement
+  }
+  throw new Error('Awesome DSH Plugin search index format changed')
 }
 
 export function parseCommunity(html) {

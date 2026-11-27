@@ -1,4 +1,4 @@
-import { parseSkills, parseStarHistory, parseGlama, parseCommunity } from './upstream.js'
+import { parseSkills, parseStarHistory, parseGlama, parseCommunity, parseCommunityIndex } from './upstream.js'
 
 const PAGE_SIZE = 12
 const CACHE_AGE = 5 * 60_000
@@ -9,6 +9,7 @@ const GLAMA = 'https://glama.ai'
 const COMMUNITY = 'https://awesome-dsh-plugin.com'
 const npm = 'https://www.npmjs.com/package/'
 const repoPattern = /^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i
+const skillSourcePattern = /^[\w.-]+(?:\/[\w.-]+)?$/
 
 const asText = (value, limit = 340) => typeof value === 'string' ? value.trim().slice(0, limit) : ''
 const metric = value => Number.isSafeInteger(value) && value >= 0 ? value : undefined
@@ -46,6 +47,33 @@ function pageOf(items, page, extra = {}) {
   }
 }
 
+function matching(items, query) {
+  if (!query) return items
+  const words = query.normalize('NFKC').trim().toLowerCase().split(/\s+/)
+  return items.filter(item => {
+    const text = [item.id, item.title, item.subtitle, item.description, item.detail].join(' ').normalize('NFKC').toLowerCase()
+    return words.every(word => text.includes(word))
+  })
+}
+
+function skillRow(item) {
+  const source = asText(item.source)
+  const slug = asText(item.skillId)
+  if (!skillSourcePattern.test(source) || source.split('/').some(part => part === '.' || part === '..')
+    || !slug || slug === '.' || slug === '..') return undefined
+  const id = source + '/' + encodeURIComponent(slug)
+  return row(id, item.name, SKILLS + '/' + id, { subtitle: source, score: metric(item.installs) })
+}
+
+function clawhubRow(item) {
+  const owner = asText(item.ownerHandle)
+  const slug = asText(item.slug)
+  if (!/^[\w-]+$/.test(owner) || !/^[\w-]+$/.test(slug)) return undefined
+  return row(owner + '/' + slug, item.displayName || slug, 'https://clawhub.ai/' + owner + '/skills/' + slug, {
+    subtitle: owner, description: asText(item.summary), score: metric(item.downloads ?? item.stats?.downloads),
+  })
+}
+
 function localized(value) {
   if (typeof value === 'string') return asText(value)
   if (!value || typeof value !== 'object') return ''
@@ -80,7 +108,7 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
     const response = await fetcher(url, {
       redirect: 'error',
       signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-      headers: { Accept: accept, 'User-Agent': 'dsh-super-start/0.1' },
+      headers: { Accept: accept, 'User-Agent': 'dsh-super-star/0.2' },
     })
     if (!response.ok || !response.body || Number(response.headers.get('content-length')) > MAX_BYTES) {
       await response.body?.cancel()
@@ -117,14 +145,17 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
         data.random[i] = data.random[j]
         data.random[j] = row
       }
-      data.random = data.random.slice(0, 20)
       return data
     })
   }
 
-  async function github(query, page) {
+  async function github(scope, page, query) {
+    const words = query.match(/[\p{L}\p{N}_.-]+/gu)
+    if (query && !words) return { items: [], more: false }
+    const qualifiers = words?.map(word => '"' + word + '"').join(' ')
+    const githubQuery = qualifiers ? scope + ' in:name,description ' + qualifiers : scope
     const perPage = 10
-    const parameters = new URLSearchParams({ q: query, sort: 'stars', order: 'desc', per_page: String(perPage), page: String(page) })
+    const parameters = new URLSearchParams({ q: githubQuery, sort: 'stars', order: 'desc', per_page: String(perPage), page: String(page) })
     const value = await cached('github:' + parameters, () => json('https://api.github.com/search/repositories?' + parameters))
     return {
       items: repos(value.items),
@@ -133,15 +164,36 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
   }
 
   function ranked(field) {
-    return async page => {
+    return async (page, _cursor, query) => {
       const data = await starData()
+      const repositories = field === 'random' && !query ? data.random.slice(0, 20) : data[field]
       const items = field === 'pyramid' ? data.pyramid.map(item => {
         return row(item.label, item.label, STAR_HISTORY + '/', {
           score: item.count, percent: data.total ? item.count / data.total : undefined,
         })
-      }) : repos(data[field], field === 'weekly')
-      return pageOf(items.filter(Boolean), page, field === 'weekly' ? { period: data.period } : {})
+      }) : repos(repositories, field === 'weekly')
+      return pageOf(matching(items.filter(Boolean), query), page, field === 'weekly' ? { period: data.period } : {})
     }
+  }
+
+  async function communityRows(includeIndex) {
+    const html = await cached('community-page', () => text(COMMUNITY + '/'))
+    return cached('community-rows:' + includeIndex, () => {
+      const leaders = parseCommunity(html).map(item => row(item.path, item.name, COMMUNITY + item.path, {
+        subtitle: item.path.slice(3, -1), description: asText(item.description), score: metric(item.downloads),
+      })).filter(Boolean)
+      if (!includeIndex) return leaders
+      const seen = new Set(leaders.map(item => item.subtitle.toLowerCase()))
+      const index = parseCommunityIndex(html).flatMap(item => {
+        const id = asText(item.name)
+        const href = link(item.url)
+        if (!id || seen.has(id.toLowerCase()) || !href?.startsWith('https://github.com/')
+          || href.toLowerCase().startsWith('https://github.com/deepseek-ai/')) return []
+        seen.add(id.toLowerCase())
+        return [row(id, id.split('/').at(-1), href, { subtitle: id })]
+      })
+      return [...leaders, ...index]
+    })
   }
 
   const readers = new Map([
@@ -149,43 +201,49 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
     ['all-time', ranked('allTime')],
     ['random', ranked('random')],
     ['pyramid', ranked('pyramid')],
-    ['ai', page => github('topic:ai-agent stars:>50 archived:false fork:false', page)],
-    ['skills-sh', async page => {
-      const items = await cached('skills-sh', async () => parseSkills(await text(SKILLS + '/')).map(item => {
-        return row(item.source + '/' + item.skillId, item.name, link(SKILLS + '/' + item.source + '/' + encodeURIComponent(item.skillId)), {
-          subtitle: asText(item.source), score: metric(item.installs),
-        })
-      }).filter(Boolean))
+    ['ai', (page, _cursor, query) => github('topic:ai-agent stars:>50 archived:false fork:false', page, query)],
+    ['skills-sh', async (page, _cursor, query) => {
+      const items = await cached('skills-sh:' + query, async () => {
+        const params = new URLSearchParams({ q: query, limit: '100' })
+        const results = query ? (await json(SKILLS + '/api/search?' + params)).skills : parseSkills(await text(SKILLS + '/'))
+        return results.map(skillRow).filter(Boolean)
+      })
       return pageOf(items, page)
     }],
-    ['clawhub', async (_page, cursor) => {
+    ['clawhub', async (page, cursor, query) => {
+      if (query) {
+        const params = new URLSearchParams({ q: query, limit: '100', nonSuspiciousOnly: 'true' })
+        const items = await cached('clawhub-search:' + query, async () => {
+          const { results } = await json('https://clawhub.ai/api/v1/search?' + params)
+          return results.filter(item => item.source === 'clawhub').map(clawhubRow).filter(Boolean)
+        })
+        return pageOf(items, page)
+      }
       const parameters = new URLSearchParams({ sort: 'downloads', limit: String(PAGE_SIZE), nonSuspiciousOnly: 'true' })
       if (cursor) parameters.set('cursor', cursor)
       const value = await cached('clawhub:' + cursor, () => json('https://clawhub.ai/api/v1/skills?' + parameters))
       return {
-        items: value.items.map(item => {
-          const owner = asText(item.ownerHandle)
-          const slug = asText(item.slug)
-          if (!/^[\w-]+$/.test(owner) || !/^[\w-]+$/.test(slug)) return undefined
-          const id = owner + '/' + slug
-          return row(id, item.displayName || item.slug, 'https://clawhub.ai/' + id, {
-            subtitle: asText(item.ownerHandle), description: asText(item.summary), score: metric(item.stats?.downloads),
-          })
-        }),
+        items: value.items.map(clawhubRow),
         ...next(value.nextCursor, cursor),
       }
     }],
-    ['mcp-stars', page => github('topic:mcp-server stars:>10 archived:false fork:false', page)],
-    ['glama', async page => {
-      const items = await cached('glama', async () => parseGlama(await text(GLAMA + '/mcp/servers')).map(item => {
-        return row(item.path, item.title, GLAMA + item.path, { subtitle: item.path.slice('/mcp/servers/'.length) })
-      }))
+    ['mcp-stars', (page, _cursor, query) => github('topic:mcp-server stars:>10 archived:false fork:false', page, query)],
+    ['glama', async (page, _cursor, query) => {
+      const suffix = query ? '?' + new URLSearchParams({ query }) : ''
+      const items = await cached('glama:' + query, async () => {
+        const listings = parseGlama(await text(GLAMA + '/mcp/servers' + suffix))
+        if (!listings.length && !query) throw new Error('Glama directory returned no listings')
+        return listings.map(item => row(item.path, item.title, GLAMA + item.path, {
+          subtitle: item.path.slice('/mcp/servers/'.length),
+        }))
+      })
       return pageOf(items, page)
     }],
-    ['mcp-registry', async (_page, cursor) => {
+    ['mcp-registry', async (_page, cursor, query) => {
       const parameters = new URLSearchParams({ limit: String(PAGE_SIZE), version: 'latest' })
+      if (query) parameters.set('search', query)
       if (cursor) parameters.set('cursor', cursor)
-      const value = await cached('mcp-registry:' + cursor, () => json('https://registry.modelcontextprotocol.io/v0.1/servers?' + parameters))
+      const value = await cached('mcp-registry:' + parameters, () => json('https://registry.modelcontextprotocol.io/v0.1/servers?' + parameters))
       return {
         items: value.servers.map(({ server }) => row(server.name, server.title || server.name,
           link(server.websiteUrl) ?? link(server.repository?.url) ?? 'https://registry.modelcontextprotocol.io/',
@@ -193,32 +251,26 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
         ...next(value.metadata?.nextCursor, cursor),
       }
     }],
-    ['dsh-official', async page => {
+    ['dsh-official', async (page, _cursor, query) => {
       const bundles = await listBundles()
       // Desktop distributions can mark their own bundled integrations as official.
-      return pageOf(bundles.filter(item => item.official === true && item.name.startsWith('@deepseek-ai/')).map(item => {
+      const items = bundles.filter(item => item.official === true && item.name.startsWith('@deepseek-ai/')).map(item => {
         const status = item.enabled ? '已启用' : item.availability === 'missing' ? '可按需安装' : '可启用'
         return row(item.name, localized(item.meta?.title) || item.name, npm + item.name, {
           subtitle: asText(item.name), description: localized(item.meta?.description) || asText(item.description),
           detail: [status, item.version].filter(Boolean).join(' · '),
         })
-      }).filter(Boolean), page)
+      }).filter(Boolean)
+      return pageOf(matching(items, query), page)
     }],
-    ['dsh-catalog', async page => {
-      const items = await cached('dsh-catalog', async () => parseCommunity(await text(COMMUNITY + '/')).map(item => {
-        return row(item.path, item.name, COMMUNITY + item.path, {
-          subtitle: item.path.slice(3, -1), description: asText(item.description), score: metric(item.downloads),
-        })
-      }).filter(Boolean))
-      return pageOf(items, page)
-    }],
-    ['dsh-community', page => github('topic:dsh-plugin -org:deepseek-ai archived:false fork:false', page)],
+    ['dsh-catalog', async (page, _cursor, query) => pageOf(matching(await communityRows(Boolean(query)), query), page)],
+    ['dsh-community', (page, _cursor, query) => github('topic:dsh-plugin -org:deepseek-ai archived:false fork:false', page, query)],
   ])
 
   return {
     has: key => readers.has(key),
-    async list(key, page, cursor) {
-      const result = await readers.get(key)(page, cursor)
+    async list(key, page, cursor, query = '') {
+      const result = await readers.get(key)(page, cursor, query)
       return { ...result, items: result.items.filter(Boolean) }
     },
   }

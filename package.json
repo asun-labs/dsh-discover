@@ -1,14 +1,14 @@
 {
-  "name": "dsh-super-start",
-  "version": "0.1.1",
-  "description": "Super-Start · GitHub、Skills、MCP 与 DSH 插件榜单",
+  "name": "dsh-super-star",
+  "version": "0.2.0",
+  "description": "Super-Star · GitHub、Skills、MCP 与 DSH 插件榜单",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/asun-labs/dsh-super-start.git"
+    "url": "git+https://github.com/asun-labs/dsh-super-star.git"
   },
-  "homepage": "https://github.com/asun-labs/dsh-super-start#readme",
+  "homepage": "https://github.com/asun-labs/dsh-super-star#readme",
   "bugs": {
-    "url": "https://github.com/asun-labs/dsh-super-start/issues"
+    "url": "https://github.com/asun-labs/dsh-super-star/issues"
   },
   "type": "module",
   "exports": {
