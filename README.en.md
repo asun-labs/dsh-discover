@@ -10,16 +10,10 @@ Discover GitHub projects, agent skills, MCP servers, and plugins from one dashbo
 
 ## Install
 
-Requires DSH `0.2.2-rc.3` or later. Clone and pack the plugin:
+Requires DSH `0.2.2-rc.3` or later. [Download dsh-discover-0.7.0.tgz](https://github.com/asun-labs/dsh-discover/releases/download/v0.7.0/dsh-discover-0.7.0.tgz).
 
-```sh
-git clone https://github.com/asun-labs/dsh-discover.git
-cd dsh-discover
-npm pack
-```
-
-- **DSH Desktop:** In **Plugins → Add plugin**, enter the absolute path of the generated tarball with a `file:` prefix. Enable it after installation.
-- **DSH Web:** Run the following commands from the plugin directory. Use the filename printed by `npm pack` if it differs.
+- **DSH Desktop** — In **Plugins → Add plugin**, enter the absolute path of the downloaded file with a `file:` prefix, such as `file:C:/Users/YourName/Downloads/dsh-discover-0.7.0.tgz`. Then choose **Enable now**.
+- **DSH Web** — Run the following commands from the folder where you saved the download.
 
 ```sh
 dsh plugin --profile web add "file:./dsh-discover-0.7.0.tgz"

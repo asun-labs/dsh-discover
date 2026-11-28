@@ -16,16 +16,10 @@
 
 ## 安装
 
-适用于 DSH Web 和 DSH Desktop。最低 DSH 版本为 `0.2.2-rc.3`。
+适用于 DSH Desktop 和 DSH Web，最低 DSH 版本为 `0.2.2-rc.3`。[直接下载 dsh-discover-0.7.0.tgz](https://github.com/asun-labs/dsh-discover/releases/download/v0.7.0/dsh-discover-0.7.0.tgz)
 
-```sh
-git clone https://github.com/asun-labs/dsh-discover.git
-cd dsh-discover
-npm pack
-```
-
-- **DSH Desktop** — 在 **插件 → 添加插件** 输入 `file:` 加上生成的 `dsh-discover-0.7.0.tgz` 的绝对路径。安装完成后点 **立即启用**。
-- **DSH Web** — 在插件目录运行以下命令。
+- **DSH Desktop** — 打开 **插件 → 添加插件**，输入 `file:` 加上下载文件的绝对路径，如 `file:C:/Users/你的用户名/Downloads/dsh-discover-0.7.0.tgz`。安装完成后点 **立即启用**。
+- **DSH Web** — 在保存安装包的目录运行以下命令。
 
 ```sh
 dsh plugin --profile web add "file:./dsh-discover-0.7.0.tgz"
