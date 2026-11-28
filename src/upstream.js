@@ -44,6 +44,32 @@ export function parseSkills(html) {
   throw new Error('Skills.sh leaderboard format changed')
 }
 
+export function parseGitHubDescription(html) {
+  const about = html.match(/<p\b[^>]*\sitemprop=["']description["'][^>]*>([\s\S]*?)<\/p>/i)?.[1]
+  return about ? decodeTitle(about.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')) : ''
+}
+
+export function parsePageDescription(html) {
+  const headEnd = html.indexOf('</head>')
+  const head = headEnd < 0 ? html : html.slice(0, headEnd)
+  for (const [, json] of head.matchAll(/<script\b[^>]*\stype="application\/ld\+json"[^>]*>([^<]+)<\/script>/g)) {
+    try {
+      const data = JSON.parse(json)
+      if (data?.['@type'] === 'SoftwareApplication' && typeof data.description === 'string' && data.description.trim()) {
+        return data.description.trim()
+      }
+    } catch {
+      // A malformed structured block can still have a usable meta description.
+    }
+  }
+  for (const [tag] of head.matchAll(/<meta\b[^>]*>/gi)) {
+    if (!/\s(?:name=["']description["']|property=["']og:description["'])/i.test(tag)) continue
+    const content = tag.match(/\scontent=(?:"([^"]*)"|'([^']*)')/i)
+    if (content) return decodeTitle(content[1] ?? content[2])
+  }
+  return ''
+}
+
 export function parseGlama(html) {
   const start = html.indexOf('aria-label="MCP servers matching the search criteria"')
   const end = html.indexOf('</section>', start)

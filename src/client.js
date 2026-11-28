@@ -1,11 +1,13 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-super-star',
+  id: 'dsh-discover',
   factory(require) {
     const { createElement: h, useEffect, useMemo, useRef, useState, useSyncExternalStore } = require('react')
-    const namespace = 'dsh-super-star'
+    const namespace = 'dsh-discover'
+    const brand = 'DSH Discover'
     const home = 'https://www.star-history.com/'
     const messages = {
       zh: {
+        sidebarLabel: '发现榜单',
         github: 'GitHub Star',
         skills: 'Skill 排行',
         mcp: 'MCP 排行',
@@ -48,22 +50,11 @@ window.__ModuleLoader__.load({
         installs: '安装',
         downloads: '下载',
         recentDownloads: '近 30 天下载',
-        comparison: 'GitHub Star 历史',
-        repository: 'GitHub 仓库',
-        repositoryPlaceholder: 'owner/repo 或 GitHub 仓库 URL',
-        invalidRepository: '请输入 owner/repo 或完整的 GitHub 仓库地址。',
-        comparisonLimit: '最多比较 5 个 GitHub 仓库。',
-        viewChart: '查看曲线',
-        remove: '移除 {repo}',
-        byDate: '按日期',
-        byAge: '按仓库年龄',
-        openChart: '在 Star History 打开 ↗',
-        chartFailed: '曲线暂时不可用，可在 Star History 打开。',
-        retryChart: '重试曲线',
-        chartAlt: '{repos} 的 GitHub Star 历史曲线',
         sampleShare: '占样本比例',
-        removeComparison: '移除比较 {repo}',
-        addComparison: '加入比较 {repo}',
+        askAboutEntry: '在新会话中了解 {entry}',
+        noDescription: '暂无简介',
+        tierDescription: '累计获得至少 {threshold} 颗 Star 的 GitHub 仓库。',
+        repoPrompt: '帮我了解下这个功能。',
         noMatches: '没有找到匹配的条目。',
         empty: '这个来源暂无条目。',
         searching: '正在搜索…',
@@ -85,6 +76,7 @@ window.__ModuleLoader__.load({
         sources: '榜单数据源',
       },
       en: {
+        sidebarLabel: 'Discover',
         github: 'GitHub Star',
         skills: 'Skill Rankings',
         mcp: 'MCP Rankings',
@@ -127,22 +119,11 @@ window.__ModuleLoader__.load({
         installs: 'installs',
         downloads: 'downloads',
         recentDownloads: '30-day downloads',
-        comparison: 'GitHub Star History',
-        repository: 'GitHub repository',
-        repositoryPlaceholder: 'owner/repo or GitHub repository URL',
-        invalidRepository: 'Enter owner/repo or a full GitHub repository URL.',
-        comparisonLimit: 'You can compare up to 5 GitHub repositories.',
-        viewChart: 'View chart',
-        remove: 'Remove {repo}',
-        byDate: 'By date',
-        byAge: 'By repository age',
-        openChart: 'Open in Star History ↗',
-        chartFailed: 'The chart is temporarily unavailable. You can open it in Star History.',
-        retryChart: 'Retry chart',
-        chartAlt: 'GitHub star history for {repos}',
         sampleShare: 'Share of sampled repositories',
-        removeComparison: 'Remove {repo} from comparison',
-        addComparison: 'Add {repo} to comparison',
+        askAboutEntry: 'Ask about {entry} in a new session',
+        noDescription: 'No description available',
+        tierDescription: 'GitHub repositories with at least {threshold} stars.',
+        repoPrompt: 'Help me understand what this project does.',
         noMatches: 'No matching results.',
         empty: 'This source has no entries yet.',
         searching: 'Searching…',
@@ -164,6 +145,7 @@ window.__ModuleLoader__.load({
         sources: 'Ranking sources',
       },
       ja: {
+        sidebarLabel: 'ランキング探索',
         github: 'GitHub Star',
         skills: 'スキルランキング',
         mcp: 'MCP ランキング',
@@ -206,22 +188,11 @@ window.__ModuleLoader__.load({
         installs: 'インストール',
         downloads: 'ダウンロード',
         recentDownloads: '過去 30 日間のダウンロード',
-        comparison: 'GitHub Star の履歴',
-        repository: 'GitHub リポジトリ',
-        repositoryPlaceholder: 'owner/repo または GitHub リポジトリの URL',
-        invalidRepository: 'owner/repo または完全な GitHub リポジトリの URL を入力してください。',
-        comparisonLimit: '比較できる GitHub リポジトリは 5 件までです。',
-        viewChart: 'グラフを表示',
-        remove: '{repo} を削除',
-        byDate: '日付順',
-        byAge: '作成からの経過時間',
-        openChart: 'Star History で開く ↗',
-        chartFailed: 'グラフを表示できません。Star History で開けます。',
-        retryChart: 'グラフを再読み込み',
-        chartAlt: '{repos} の GitHub Star 履歴',
         sampleShare: 'サンプル内での割合',
-        removeComparison: '{repo} を比較から外す',
-        addComparison: '{repo} を比較に追加',
+        askAboutEntry: '新しいセッションで {entry} について質問',
+        noDescription: '概要はありません',
+        tierDescription: '累計 Star 数が {threshold} 以上の GitHub リポジトリ。',
+        repoPrompt: 'このプロジェクトで何ができるか教えてください。',
         noMatches: '一致する項目がありません。',
         empty: 'このソースにはまだ項目がありません。',
         searching: '検索中…',
@@ -243,6 +214,7 @@ window.__ModuleLoader__.load({
         sources: 'ランキングのソース',
       },
       es: {
+        sidebarLabel: 'Descubrir',
         github: 'GitHub Star',
         skills: 'Clasificación de skills',
         mcp: 'Clasificación de MCP',
@@ -285,22 +257,11 @@ window.__ModuleLoader__.load({
         installs: 'instalaciones',
         downloads: 'descargas',
         recentDownloads: 'descargas en 30 días',
-        comparison: 'Historial de estrellas de GitHub',
-        repository: 'Repositorio de GitHub',
-        repositoryPlaceholder: 'owner/repo o URL del repositorio de GitHub',
-        invalidRepository: 'Escribe owner/repo o la URL completa del repositorio de GitHub.',
-        comparisonLimit: 'Puedes comparar hasta 5 repositorios de GitHub.',
-        viewChart: 'Ver gráfico',
-        remove: 'Quitar {repo}',
-        byDate: 'Por fecha',
-        byAge: 'Por antigüedad del repositorio',
-        openChart: 'Abrir en Star History ↗',
-        chartFailed: 'El gráfico no está disponible temporalmente. Puedes abrirlo en Star History.',
-        retryChart: 'Volver a cargar el gráfico',
-        chartAlt: 'Historial de estrellas de GitHub de {repos}',
         sampleShare: 'Proporción de repositorios de la muestra',
-        removeComparison: 'Quitar {repo} de la comparación',
-        addComparison: 'Añadir {repo} a la comparación',
+        askAboutEntry: 'Preguntar por {entry} en una sesión nueva',
+        noDescription: 'Descripción no disponible',
+        tierDescription: 'Repositorios de GitHub con al menos {threshold} estrellas.',
+        repoPrompt: 'Ayúdame a entender qué hace este proyecto.',
         noMatches: 'No se encontraron resultados.',
         empty: 'Esta fuente aún no tiene entradas.',
         searching: 'Buscando…',
@@ -322,6 +283,7 @@ window.__ModuleLoader__.load({
         sources: 'Fuentes de la clasificación',
       },
       fr: {
+        sidebarLabel: 'Découvrir',
         github: 'GitHub Star',
         skills: 'Classement des skills',
         mcp: 'Classement MCP',
@@ -364,22 +326,11 @@ window.__ModuleLoader__.load({
         installs: 'installations',
         downloads: 'téléchargements',
         recentDownloads: 'téléchargements sur 30 jours',
-        comparison: 'Historique des étoiles GitHub',
-        repository: 'Dépôt GitHub',
-        repositoryPlaceholder: 'owner/repo ou URL du dépôt GitHub',
-        invalidRepository: 'Saisissez owner/repo ou l’URL complète du dépôt GitHub.',
-        comparisonLimit: 'Vous pouvez comparer jusqu’à 5 dépôts GitHub.',
-        viewChart: 'Voir le graphique',
-        remove: 'Retirer {repo}',
-        byDate: 'Par date',
-        byAge: 'Par âge du dépôt',
-        openChart: 'Ouvrir dans Star History ↗',
-        chartFailed: 'Le graphique est temporairement indisponible. Vous pouvez l’ouvrir dans Star History.',
-        retryChart: 'Recharger le graphique',
-        chartAlt: 'Historique des étoiles GitHub pour {repos}',
         sampleShare: 'Part des dépôts de l’échantillon',
-        removeComparison: 'Retirer {repo} de la comparaison',
-        addComparison: 'Ajouter {repo} à la comparaison',
+        askAboutEntry: 'Poser une question sur {entry} dans une nouvelle session',
+        noDescription: 'Description indisponible',
+        tierDescription: 'Dépôts GitHub comptant au moins {threshold} étoiles.',
+        repoPrompt: 'Aide-moi à comprendre à quoi sert ce projet.',
         noMatches: 'Aucun résultat correspondant.',
         empty: 'Cette source ne contient encore aucune entrée.',
         searching: 'Recherche en cours…',
@@ -401,6 +352,7 @@ window.__ModuleLoader__.load({
         sources: 'Sources du classement',
       },
       de: {
+        sidebarLabel: 'Entdecken',
         github: 'GitHub Star',
         skills: 'Skill-Rangliste',
         mcp: 'MCP-Rangliste',
@@ -443,22 +395,11 @@ window.__ModuleLoader__.load({
         installs: 'Installationen',
         downloads: 'Downloads',
         recentDownloads: 'Downloads in 30 Tagen',
-        comparison: 'GitHub-Sterneverlauf',
-        repository: 'GitHub-Repository',
-        repositoryPlaceholder: 'owner/repo oder URL des GitHub-Repositorys',
-        invalidRepository: 'Gib owner/repo oder die vollständige URL des GitHub-Repositorys ein.',
-        comparisonLimit: 'Du kannst bis zu 5 GitHub-Repositorys vergleichen.',
-        viewChart: 'Diagramm anzeigen',
-        remove: '{repo} entfernen',
-        byDate: 'Nach Datum',
-        byAge: 'Nach Alter des Repositorys',
-        openChart: 'In Star History öffnen ↗',
-        chartFailed: 'Das Diagramm ist vorübergehend nicht verfügbar. Du kannst es in Star History öffnen.',
-        retryChart: 'Diagramm erneut laden',
-        chartAlt: 'GitHub-Sterneverlauf für {repos}',
         sampleShare: 'Anteil der Repositorys in der Stichprobe',
-        removeComparison: '{repo} aus dem Vergleich entfernen',
-        addComparison: '{repo} zum Vergleich hinzufügen',
+        askAboutEntry: 'In einer neuen Sitzung nach {entry} fragen',
+        noDescription: 'Keine Beschreibung verfügbar',
+        tierDescription: 'GitHub-Repositorys mit mindestens {threshold} Sternen.',
+        repoPrompt: 'Hilf mir zu verstehen, was dieses Projekt macht.',
         noMatches: 'Keine passenden Ergebnisse.',
         empty: 'Diese Quelle enthält noch keine Einträge.',
         searching: 'Suche läuft…',
@@ -480,6 +421,7 @@ window.__ModuleLoader__.load({
         sources: 'Ranglistenquellen',
       },
       ru: {
+        sidebarLabel: 'Обзор',
         github: 'GitHub Star',
         skills: 'Рейтинг навыков',
         mcp: 'Рейтинг MCP',
@@ -522,22 +464,11 @@ window.__ModuleLoader__.load({
         installs: 'установок',
         downloads: 'скачиваний',
         recentDownloads: 'скачиваний за 30 дней',
-        comparison: 'История звёзд GitHub',
-        repository: 'Репозиторий GitHub',
-        repositoryPlaceholder: 'owner/repo или URL репозитория GitHub',
-        invalidRepository: 'Введите owner/repo или полный URL репозитория GitHub.',
-        comparisonLimit: 'Можно сравнить не более 5 репозиториев GitHub.',
-        viewChart: 'Показать график',
-        remove: 'Удалить {repo}',
-        byDate: 'По дате',
-        byAge: 'По возрасту репозитория',
-        openChart: 'Открыть в Star History ↗',
-        chartFailed: 'График временно недоступен. Его можно открыть в Star History.',
-        retryChart: 'Перезагрузить график',
-        chartAlt: 'История звёзд GitHub для {repos}',
         sampleShare: 'Доля репозиториев в выборке',
-        removeComparison: 'Убрать {repo} из сравнения',
-        addComparison: 'Добавить {repo} к сравнению',
+        askAboutEntry: 'Спросить о {entry} в новом сеансе',
+        noDescription: 'Описание недоступно',
+        tierDescription: 'Репозитории GitHub, набравшие не менее {threshold} звёзд.',
+        repoPrompt: 'Помоги мне понять, что делает этот проект.',
         noMatches: 'Ничего не найдено.',
         empty: 'В этом источнике пока нет записей.',
         searching: 'Поиск…',
@@ -559,6 +490,7 @@ window.__ModuleLoader__.load({
         sources: 'Источники рейтинга',
       },
       pt: {
+        sidebarLabel: 'Descobrir',
         github: 'GitHub Star',
         skills: 'Ranking de skills',
         mcp: 'Ranking de MCP',
@@ -601,22 +533,11 @@ window.__ModuleLoader__.load({
         installs: 'instalações',
         downloads: 'downloads',
         recentDownloads: 'downloads em 30 dias',
-        comparison: 'Histórico de estrelas do GitHub',
-        repository: 'Repositório do GitHub',
-        repositoryPlaceholder: 'owner/repo ou URL do repositório no GitHub',
-        invalidRepository: 'Digite owner/repo ou a URL completa do repositório no GitHub.',
-        comparisonLimit: 'Você pode comparar até 5 repositórios do GitHub.',
-        viewChart: 'Ver gráfico',
-        remove: 'Remover {repo}',
-        byDate: 'Por data',
-        byAge: 'Por idade do repositório',
-        openChart: 'Abrir no Star History ↗',
-        chartFailed: 'O gráfico está temporariamente indisponível. Você pode abri-lo no Star History.',
-        retryChart: 'Recarregar gráfico',
-        chartAlt: 'Histórico de estrelas no GitHub para {repos}',
         sampleShare: 'Parcela dos repositórios da amostra',
-        removeComparison: 'Remover {repo} da comparação',
-        addComparison: 'Adicionar {repo} à comparação',
+        askAboutEntry: 'Perguntar sobre {entry} em uma nova sessão',
+        noDescription: 'Descrição indisponível',
+        tierDescription: 'Repositórios do GitHub com pelo menos {threshold} estrelas.',
+        repoPrompt: 'Ajude-me a entender o que este projeto faz.',
         noMatches: 'Nenhum resultado encontrado.',
         empty: 'Esta fonte ainda não tem itens.',
         searching: 'Buscando…',
@@ -672,71 +593,25 @@ window.__ModuleLoader__.load({
       return h('span', { style: { fontSize: size, lineHeight: 1 }, 'aria-hidden': true }, '✦')
     }
 
-    function repository(input) {
-      const value = input.trim().replace(/^https:\/\/github\.com\//i, '').replace(/\/$/, '').replace(/\.git$/i, '')
-      if (/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i.test(value) && !/\/\.{1,2}$/.test(value)) return value
-    }
-
-    function Comparison({ entries, add, remove, i18n: { t, list } }) {
-      const [query, setQuery] = useState('')
-      const [mode, setMode] = useState('date')
-      const [error, setError] = useState('')
-      const [failed, setFailed] = useState('')
-      const chart = entries.length ? 'https://api.star-history.com/svg?' + new URLSearchParams({
-        repos: entries.join(','), type: mode,
-      }) : ''
-      const fullView = home + '#' + entries.join('&') + '&' + (mode === 'date' ? 'Date' : 'Timeline')
-      function submit(event) {
-        event.preventDefault()
-        const value = repository(query)
-        if (!value) {
-          setError('invalidRepository')
-          return
-        }
-        if (!add(value)) {
-          setError('comparisonLimit')
-          return
-        }
-        setError('')
-        setQuery('')
-      }
-      return h('section', { className: 'sstar-compare', 'aria-label': t('comparison') },
-        h('h2', null, t('comparison')),
-        h('form', { onSubmit: submit, className: 'sstar-form' },
-          h('input', { type: 'search', value: query, onChange: event => setQuery(event.target.value),
-            'aria-label': t('repository'), placeholder: t('repositoryPlaceholder'), maxLength: 190 }),
-          h('button', { type: 'submit', className: 'sstar-primary' }, t('viewChart')),
-        ),
-        error && h('p', { role: 'alert', className: 'sstar-error' }, t(error)),
-        entries.length > 0 && h('div', { className: 'sstar-comparison' },
-          h('div', { className: 'sstar-repos' }, entries.map(value =>
-            h('button', { key: value, type: 'button', onClick: () => remove(value), 'aria-label': t('remove', { repo: value }) }, value + ' ×'))),
-          h('div', { className: 'sstar-chart-controls' },
-            h('button', { type: 'button', 'aria-pressed': mode === 'date', onClick: () => setMode('date') }, t('byDate')),
-            h('button', { type: 'button', 'aria-pressed': mode === 'timeline', onClick: () => setMode('timeline') }, t('byAge')),
-            external(fullView, t('openChart')),
-          ),
-          chart === failed
-            ? h('p', { role: 'status', className: 'sstar-error' }, t('chartFailed'), ' ',
-              h('button', { type: 'button', onClick: () => setFailed('') }, t('retryChart')))
-            : h('img', { key: chart, src: chart, alt: t('chartAlt', { repos: list.format(entries) }),
-              loading: 'lazy', referrerPolicy: 'no-referrer', onError: () => setFailed(chart) }),
-        ),
-      )
-    }
-
-    function RankRow({ item, rank, feed, toggleRepo, compared, disabled, i18n: { t, number, resolveText } }) {
+    function RankRow({ item, rank, feed, askAboutEntry, i18n: { t, number, resolveText } }) {
       const delta = item.rankChange
       const detail = [item.status && resolveText(item.status), item.detail].filter(Boolean).join(' · ')
+      const title = resolveText(item.title)
+      const tier = item.threshold !== undefined
+      const description = tier ? t('tierDescription', { threshold: number.format(item.threshold) })
+        : item.description && resolveText(item.description)
+      const action = t('askAboutEntry', { entry: item.repo ?? title })
       return h('li', { className: 'sstar-row' + (item.percent === undefined ? '' : ' sstar-tier') },
         h('span', { className: 'sstar-index', 'aria-hidden': true }, String(rank).padStart(2, '0')),
         h('div', { className: 'sstar-item' },
-          external(item.href, resolveText(item.title), { className: 'sstar-item-title' }),
-          item.subtitle && h('div', { className: 'sstar-subtitle' }, item.subtitle),
-          item.description && h('p', null, resolveText(item.description)),
-          item.percent !== undefined && h('div', { className: 'sstar-band', role: 'meter', 'aria-label': t('sampleShare'),
-            'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': item.percent * 100 },
-            h('span', { style: { width: Math.min(100, Math.sqrt(item.percent) * 100) + '%' } })),
+          h('div', null,
+            external(item.href, title, { className: 'sstar-item-title' }),
+            item.subtitle && h('div', { className: 'sstar-subtitle' }, item.subtitle),
+            item.percent !== undefined && h('div', { className: 'sstar-band', role: 'meter', 'aria-label': t('sampleShare'),
+              'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': item.percent * 100 },
+              h('span', { style: { width: Math.min(100, Math.sqrt(item.percent) * 100) + '%' } })),
+          ),
+          h('p', { className: 'sstar-description', title: description || undefined }, description || t('noDescription')),
         ),
         h('div', { className: 'sstar-numbers' },
           item.score !== undefined && h('strong', null, (feed.id === 'weekly' ? '+' : '') + number.format(item.score)),
@@ -746,14 +621,12 @@ window.__ModuleLoader__.load({
             ? h('small', { className: delta > 0 ? 'sstar-up' : 'sstar-down' },
               (delta > 0 ? '↑' : '↓') + number.format(Math.abs(delta))) : null,
         ),
-        toggleRepo && item.repo && h('button', { type: 'button', className: 'sstar-compact',
-          'aria-pressed': compared, 'aria-label': t(compared ? 'removeComparison' : 'addComparison', { repo: item.repo }),
-          title: disabled ? t('comparisonLimit') : undefined,
-          disabled, onClick: () => toggleRepo(item.repo) }, compared ? '✓' : '+'),
+        h('button', { type: 'button', className: 'sstar-compact', 'aria-label': action, title: action,
+          onClick: () => askAboutEntry(item.href, tier ? t(feed.title) + ' · ' + title : undefined) }, '+'),
       )
     }
 
-    function Ranking({ feed, query, scroll, load, entries, toggleRepo, i18n }) {
+    function Ranking({ feed, query, scroll, load, askAboutEntry, i18n }) {
       const { t, date } = i18n
       const [state, setState] = useState({ items: [], loading: true, more: true, error: '' })
       const next = useRef({ page: 1, cursor: '' })
@@ -813,10 +686,8 @@ window.__ModuleLoader__.load({
           h('div', null, h('h2', { id: 'sstar-feed-title' }, t(feed.title)), subtitle && h('p', null, subtitle)),
           external(feed.url, feed.source + ' ↗', { className: 'sstar-source' }),
         ),
-        state.items.length > 0 && h('ol', { className: 'sstar-list' }, state.items.map((item, i) => {
-          const compared = entries.some(value => value.toLowerCase() === item.repo?.toLowerCase())
-          return h(RankRow, { key: item.id, item, rank: i + 1, feed, toggleRepo, compared, disabled: entries.length >= 5 && !compared, i18n })
-        })),
+        state.items.length > 0 && h('ol', { className: 'sstar-list' }, state.items.map((item, i) =>
+          h(RankRow, { key: item.id, item, rank: i + 1, feed, askAboutEntry, i18n }))),
         !state.loading && !state.error && !state.items.length && h('p', { className: 'sstar-message', role: 'status' },
           t(query ? 'noMatches' : 'empty')),
         state.loading && h('p', { className: 'sstar-message', role: 'status' }, t(query ? 'searching' : 'loading')),
@@ -827,12 +698,11 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Panel({ load, i18n }) {
+    function Panel({ load, askAboutEntry, i18n }) {
       const { t } = i18n
       const [tab, setTab] = useState(tabs[0])
       const [feeds, setFeeds] = useState({})
       const [searches, setSearches] = useState({})
-      const [entries, setEntries] = useState([])
       const scroll = useRef(null)
       const feed = tab.feeds.find(value => feeds[tab.id] === value.id) ?? tab.feeds[0]
       const { draft = '', query = '' } = searches[tab.id] ?? {}
@@ -852,19 +722,6 @@ window.__ModuleLoader__.load({
         setTab(value)
         if (scroll.current) scroll.current.scrollTop = 0
       }
-      function add(value) {
-        if (entries.some(item => item.toLowerCase() === value.toLowerCase())) return true
-        if (entries.length >= 5) return false
-        setEntries([...entries, value])
-        return true
-      }
-      function remove(value) {
-        setEntries(items => items.filter(item => item.toLowerCase() !== value.toLowerCase()))
-      }
-      function toggle(value) {
-        if (entries.some(item => item.toLowerCase() === value.toLowerCase())) remove(value)
-        else add(value)
-      }
       function onTabs(event) {
         const at = tabs.indexOf(tab)
         let next
@@ -880,7 +737,7 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'super-star' },
         h('header', { className: 'sstar-header' },
-          h('h1', null, h('span', { 'aria-hidden': true }, '✦'), 'Super-Star'),
+          h('h1', null, h('span', { 'aria-hidden': true }, '✦'), brand),
           h('div', { className: 'sstar-tabs', role: 'tablist', 'aria-label': t('rankingTypes'), onKeyDown: onTabs },
             tabs.map(value => h('button', { key: value.id, id: 'sstar-tab-' + value.id, type: 'button', role: 'tab',
               tabIndex: value === tab ? 0 : -1, 'aria-selected': value === tab, 'aria-controls': 'sstar-results',
@@ -903,8 +760,7 @@ window.__ModuleLoader__.load({
                   if (scroll.current) scroll.current.scrollTop = 0
                 } }, t(value.label)))),
             h('div', { className: 'sstar-main' },
-              tab.id === 'github' && h(Comparison, { entries, add, remove, i18n }),
-              h(Ranking, { key: feed.id + ':' + query, feed, query, scroll, load, entries, i18n, toggleRepo: tab.id === 'github' ? toggle : undefined }),
+              h(Ranking, { key: feed.id + ':' + query, feed, query, scroll, load, i18n, askAboutEntry }),
             ),
           ),
         ),
@@ -913,20 +769,26 @@ window.__ModuleLoader__.load({
 
     function apply(ctx) {
       for (const [locale, dictionary] of Object.entries(messages)) {
-        ctx.effect(() => ctx.locale.register(namespace, locale, dictionary), 'Super-Star translations (' + locale + ')')
+        ctx.effect(() => ctx.locale.register(namespace, locale, dictionary), brand + ' translations (' + locale + ')')
       }
       const t = ctx.locale.bind(namespace)
       const resolveText = text => ctx.locale.resolveText(text)
       const subscribe = listener => ctx.locale.subscribe(listener)
       const getSnapshot = () => ctx.locale.getSnapshot()
+      function askAboutEntry(href, context) {
+        ctx.uiWorkspace.startSession(undefined, {
+          prompt: [href, context, t('repoPrompt')].filter(Boolean).join('\n\n'),
+          whenDraftExists: 'append',
+        })
+      }
       async function load({ feed, page, cursor, query: keyword }, signal) {
         const query = new URLSearchParams({ feed, page: String(page), cursor })
         if (keyword) query.set('q', keyword)
-        const response = await fetch('api/dsh-super-star.list?' + query, { signal })
+        const response = await fetch('api/' + namespace + '.list?' + query, { signal })
         if (!response.ok) return { ok: false, code: 'serviceUnavailable' }
         return response.json()
       }
-      function SuperStar() {
+      function Discover() {
         const { active } = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
         const i18n = useMemo(() => {
           let locale = 'en'
@@ -940,21 +802,20 @@ window.__ModuleLoader__.load({
             t, resolveText,
             number: new Intl.NumberFormat(locale),
             date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }),
-            list: new Intl.ListFormat(locale),
           }
         }, [active])
-        return h(Panel, { load, i18n })
+        return h(Panel, { load, askAboutEntry, i18n })
       }
       ctx.effect(() => {
         const style = document.createElement('style')
-        style.dataset.plugin = 'dsh-super-star'
+        style.dataset.plugin = namespace
         style.textContent = styles
         document.head.append(style)
         return () => style.remove()
-      }, 'Super-Star styles')
-      ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'dsh-super-star' }, SuperStar))
+      }, brand + ' styles')
+      ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: namespace }, Discover))
       ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-        name: 'sidebar.panellist', id: 'dsh-super-star', label: 'Super-Star', order: 116,
+        name: 'sidebar.panellist', id: namespace, label: () => t('sidebarLabel'), order: 116,
       }, icon))
     }
 
@@ -1023,22 +884,10 @@ window.__ModuleLoader__.load({
 .super-star .sstar-rail button:hover { border-color: var(--ss-border); }
 .super-star button[aria-pressed="true"] { background: var(--ss-highlight); color: var(--ss-accent); font-weight: 650; }
 .super-star .sstar-main { min-width: 0; }
-.super-star .sstar-compare, .super-star .sstar-ranking {
+.super-star .sstar-ranking {
   border: 1px solid var(--ss-border); border-radius: 13px; min-width: 0;
 }
-.super-star .sstar-compare { margin-bottom: 20px; padding: 17px 20px; background: var(--ss-surface); }
 .super-star h2 { font-size: 18px; font-weight: 690; line-height: 1.3; }
-.super-star .sstar-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.super-star .sstar-form input {
-  flex: 1 1 16ch; min-width: 0; border: 1px solid var(--ss-border); border-radius: 8px;
-  padding: 8px 11px; background: var(--ss-bg);
-}
-.super-star .sstar-primary { background: #3351b8; border-color: #3351b8; color: #fff; }
-.super-star .sstar-primary:hover { background: #29459f; }
-.super-star .sstar-comparison { margin-top: 12px; }
-.super-star .sstar-repos, .super-star .sstar-chart-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-.super-star .sstar-chart-controls a { margin-left: 6px; }
-.super-star .sstar-comparison img { display: block; width: min(100%, 720px); aspect-ratio: 3 / 2; margin: 10px auto 0; border-radius: 8px; background: #fff; }
 .super-star .sstar-section-head { display: flex; flex-wrap: wrap; gap: 7px 14px; align-items: flex-start; justify-content: space-between; padding: 18px 20px 15px; }
 .super-star .sstar-section-head p, .super-star .sstar-source, .super-star .sstar-subtitle { font-size: 12px; }
 .super-star .sstar-section-head p { margin-top: 4px; color: var(--ss-muted); }
@@ -1051,9 +900,9 @@ window.__ModuleLoader__.load({
 .super-star .sstar-row:hover { background: var(--ss-surface); }
 .super-star .sstar-index, .super-star .sstar-numbers { font-variant-numeric: tabular-nums; }
 .super-star .sstar-index { color: var(--ss-muted); width: 28px; flex: none; font-size: 12px; }
-.super-star .sstar-item { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.super-star .sstar-item { flex: 1; min-width: 0; overflow-wrap: anywhere; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 16px; }
 .super-star .sstar-item-title { font-weight: 660; color: var(--ss-text); }
-.super-star .sstar-item p { font-size: 12px; color: var(--ss-muted); margin-top: 4px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.super-star .sstar-description { font-size: 12px; color: var(--ss-muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .super-star .sstar-subtitle { color: var(--ss-muted); }
 .super-star .sstar-numbers { text-align: end; flex: none; max-width: 30%; overflow-wrap: anywhere; }
 .super-star .sstar-numbers small { display: block; color: var(--ss-muted); }
@@ -1064,15 +913,18 @@ window.__ModuleLoader__.load({
 .super-star .sstar-band span { display: block; height: 100%; min-width: 3px; border-radius: inherit; background: var(--ss-accent); }
 .super-star .sstar-message { padding: 12px 20px; color: var(--ss-muted); text-align: center; border-top: 1px solid var(--ss-border); }
 .super-star .sstar-message p { margin-bottom: 6px; }
-.super-star .sstar-error { margin-top: 8px; color: light-dark(#a23d49, #ff9aa4); }
 @container (max-width: 700px) {
   .super-star .sstar-body { display: block; padding-top: 14px; }
   .super-star .sstar-rail { position: static; flex-direction: row; flex-wrap: wrap; margin-bottom: 13px; }
   .super-star .sstar-row { padding-inline: 11px; gap: 8px; }
   .super-star .sstar-index { width: 20px; }
-  .super-star .sstar-compare, .super-star .sstar-section-head { padding-inline: 12px; }
+  .super-star .sstar-section-head { padding-inline: 12px; }
+}
+@container (max-width: 520px) {
+  .super-star .sstar-item { display: block; }
+  .super-star .sstar-description { margin-top: 4px; }
 }
 `
-    return { name: namespace, inject: ['slots', 'layout', 'locale'], apply }
+    return { name: namespace, inject: ['slots', 'layout', 'locale', 'uiWorkspace'], apply }
   },
 })

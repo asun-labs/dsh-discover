@@ -1,4 +1,4 @@
-import { parseSkills, parseStarHistory, parseGlama, parseCommunity, parseCommunityIndex } from './upstream.js'
+import { parseSkills, parseStarHistory, parseGitHubDescription, parsePageDescription, parseGlama, parseCommunity, parseCommunityIndex } from './upstream.js'
 
 const PAGE_SIZE = 12
 const CACHE_AGE = 5 * 60_000
@@ -7,6 +7,7 @@ const STAR_HISTORY = 'https://www.star-history.com'
 const SKILLS = 'https://www.skills.sh'
 const GLAMA = 'https://glama.ai'
 const COMMUNITY = 'https://awesome-dsh-plugin.com'
+const MCP_REGISTRY = 'https://registry.modelcontextprotocol.io/v0.1/servers'
 const npm = 'https://www.npmjs.com/package/'
 const repoPattern = /^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i
 const skillSourcePattern = /^[\w.-]+(?:\/[\w.-]+)?$/
@@ -77,7 +78,9 @@ function skillRow(item) {
   if (!skillSourcePattern.test(source) || source.split('/').some(part => part === '.' || part === '..')
     || !slug || slug === '.' || slug === '..') return undefined
   const id = source + '/' + encodeURIComponent(slug)
-  return row(id, item.name, SKILLS + '/' + id, { subtitle: source, score: metric(item.installs) })
+  return row(id, item.name, SKILLS + '/' + id, {
+    subtitle: source, score: metric(item.installs), description: asText(item.description),
+  })
 }
 
 function clawhubRow(item) {
@@ -101,13 +104,14 @@ function localized(value, fallback, limit) {
 
 export function createSources({ fetcher = fetch, signal, listBundles, random = Math.random } = {}) {
   const cache = new Map()
+  const descriptionCache = new Map()
 
-  function cached(key, load) {
-    const entry = cache.get(key)
+  function cached(key, load, storage = cache, limit = 96) {
+    const entry = storage.get(key)
     if (entry && (entry.pending || entry.expires > Date.now())) return entry.value
-    if (cache.size >= 96) {
-      for (const [id, old] of cache) if (!old.pending && old.expires <= Date.now()) cache.delete(id)
-      if (cache.size >= 96 && !cache.has(key)) return load()
+    if (storage.size >= limit) {
+      for (const [id, old] of storage) if (!old.pending && old.expires <= Date.now()) storage.delete(id)
+      if (storage.size >= limit && !storage.has(key)) return load()
     }
     const next = { pending: true, expires: 0 }
     next.value = Promise.resolve().then(load).then(value => {
@@ -115,19 +119,19 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
       next.expires = Date.now() + CACHE_AGE
       return value
     }, error => {
-      if (cache.get(key) === next) cache.delete(key)
+      if (storage.get(key) === next) storage.delete(key)
       throw error
     })
-    cache.set(key, next)
+    storage.set(key, next)
     return next.value
   }
 
-  async function text(url, accept = 'text/html,application/javascript') {
-    const timeout = AbortSignal.timeout(12_000)
+  async function text(url, accept = 'text/html,application/javascript', { timeoutMs = 12_000, headers } = {}) {
+    const timeout = AbortSignal.timeout(timeoutMs)
     const response = await fetcher(url, {
       redirect: 'error',
       signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-      headers: { Accept: accept, 'User-Agent': 'dsh-super-star/0.4' },
+      headers: { Accept: accept, 'User-Agent': 'dsh-discover/0.7', ...headers },
     })
     if (!response.ok || !response.body || Number(response.headers.get('content-length')) > MAX_BYTES) {
       await response.body?.cancel()
@@ -182,13 +186,35 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
     }
   }
 
+  async function addDescription(item, feed) {
+    if (item.description) return item
+    const url = new URL(item.href)
+    const repo = url.pathname.slice(1).replace(/\/$/, '')
+    const github = url.origin === 'https://github.com' && repoPattern.test(repo) && !/\/\.{1,2}$/.test(repo)
+    if (!github && feed !== 'skills-sh' && feed !== 'glama'
+      && !(feed === 'dsh-catalog' && url.origin === COMMUNITY)) return item
+    const address = github ? 'https://github.com/' + repo.toLowerCase() + '/hovercard' : item.href
+    try {
+      const description = await cached(address, async () => {
+        const body = await text(address, 'text/html', {
+          timeoutMs: 3_500, headers: github ? { 'X-Requested-With': 'XMLHttpRequest' } : undefined,
+        })
+        return asText(github ? parseGitHubDescription(body) : parsePageDescription(body))
+      }, descriptionCache, 512)
+      return description ? { ...item, description } : item
+    } catch {
+      // An unavailable description does not fail the rankings page.
+      return item
+    }
+  }
+
   function ranked(field) {
     return async (page, _cursor, query) => {
       const data = await starData()
       const repositories = field === 'random' && !query ? data.random.slice(0, 20) : data[field]
       const items = field === 'pyramid' ? data.pyramid.map(item => {
         return row(item.label, item.label, STAR_HISTORY + '/', {
-          score: item.count, percent: data.total ? item.count / data.total : undefined,
+          score: item.count, threshold: item.threshold, percent: data.total ? item.count / data.total : undefined,
         })
       }) : repos(repositories, field === 'weekly')
       return pageOf(matching(items.filter(Boolean), query), page, field === 'weekly' ? { period: data.period } : {})
@@ -209,7 +235,7 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
         if (!id || seen.has(id.toLowerCase()) || !href?.startsWith('https://github.com/')
           || href.toLowerCase().startsWith('https://github.com/deepseek-ai/')) return []
         seen.add(id.toLowerCase())
-        return [row(id, id.split('/').at(-1), href, { subtitle: id })]
+        return [row(id, id.split('/').at(-1), href, { subtitle: id, description: asText(item.description) })]
       })
       return [...leaders, ...index]
     })
@@ -262,10 +288,10 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
       const parameters = new URLSearchParams({ limit: String(PAGE_SIZE), version: 'latest' })
       if (query) parameters.set('search', query)
       if (cursor) parameters.set('cursor', cursor)
-      const value = await cached('mcp-registry:' + parameters, () => json('https://registry.modelcontextprotocol.io/v0.1/servers?' + parameters))
+      const value = await cached('mcp-registry:' + parameters, () => json(MCP_REGISTRY + '?' + parameters))
       return {
         items: value.servers.map(({ server }) => row(server.name, server.title || server.name,
-          link(server.websiteUrl) ?? link(server.repository?.url) ?? 'https://registry.modelcontextprotocol.io/',
+          link(server.websiteUrl) ?? link(server.repository?.url) ?? MCP_REGISTRY + '/' + encodeURIComponent(server.name) + '/versions/latest',
           { subtitle: asText(server.name), description: asText(server.description), detail: asText(server.version) })),
         ...next(value.metadata?.nextCursor, cursor),
       }
@@ -290,7 +316,8 @@ export function createSources({ fetcher = fetch, signal, listBundles, random = M
     has: key => readers.has(key),
     async list(key, page, cursor, query = '') {
       const result = await readers.get(key)(page, cursor, query)
-      return { ...result, items: result.items.filter(Boolean) }
+      const items = await Promise.all(result.items.filter(Boolean).map(item => addDescription(item, key)))
+      return { ...result, items }
     },
   }
 }

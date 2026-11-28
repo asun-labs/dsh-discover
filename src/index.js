@@ -1,6 +1,6 @@
 import { createSources } from './sources.js'
 
-export const name = 'dsh-super-star'
+export const name = 'dsh-discover'
 export const inject = ['connection']
 
 export function createHandler(options = {}) {
@@ -27,7 +27,7 @@ export function createHandler(options = {}) {
 
 export function apply(ctx) {
   const controller = new AbortController()
-  ctx.effect(() => () => controller.abort(), 'Super-Star requests')
+  ctx.effect(() => () => controller.abort(), 'DSH Discover requests')
   const list = createHandler({
     signal: controller.signal,
     listBundles: () => {
@@ -35,10 +35,10 @@ export function apply(ctx) {
       if (!manager) throw new Error('pluginManager is unavailable for this profile')
       return manager.listBundles()
     },
-    onError: error => ctx.logger.warn('Super-Star: %s', error.message),
+    onError: error => ctx.logger.warn('DSH Discover: %s', error.message),
   })
   ctx.connection.fetch.register({
-    path: '/api/dsh-super-star.list',
+    path: '/api/' + name + '.list',
     methods: ['GET'],
     requestBody: 'buffered',
     async fetch(request) {

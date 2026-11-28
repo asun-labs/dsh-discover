@@ -1,11 +1,11 @@
-# Super-Star
+# DSH Discover
 
 English · [简体中文](README.md)
 
-Discover GitHub projects, agent skills, MCP servers, and plugins from one dashboard in DeepSeek Harness (DSH). Search each source, browse rankings, and compare GitHub star history.
+Discover GitHub projects, agent skills, MCP servers, and plugins from one dashboard in DeepSeek Harness (DSH). Search each source, browse rankings, and start a conversation about a GitHub project.
 
 <p align="center">
-  <img src="docs/images/readme/super-star-desktop.png" width="960" alt="Super-Star on DSH Desktop showing discovery tabs, search, and GitHub star history">
+  <img src="docs/images/readme/dsh-discover-desktop.png" width="960" alt="DSH Discover on DSH Desktop showing discovery tabs, search, and repository descriptions in the weekly GitHub rankings">
 </p>
 
 ## Install
@@ -13,8 +13,8 @@ Discover GitHub projects, agent skills, MCP servers, and plugins from one dashbo
 Requires DSH `0.2.2-rc.3` or later. Clone and pack the plugin:
 
 ```sh
-git clone https://github.com/asun-labs/dsh-super-star.git
-cd dsh-super-star
+git clone https://github.com/asun-labs/dsh-discover.git
+cd dsh-discover
 npm pack
 ```
 
@@ -22,23 +22,27 @@ npm pack
 - **DSH Web:** Run the following commands from the plugin directory. Use the filename printed by `npm pack` if it differs.
 
 ```sh
-dsh plugin --profile web add "file:./dsh-super-star-0.4.0.tgz"
+dsh plugin --profile web add "file:./dsh-discover-0.7.0.tgz"
 dsh web
 ```
 
-Open **Super-Star** from the DSH sidebar. When upgrading from the old `dsh-super-start` package, uninstall that package from the current profile before enabling the new one.
+Open **Discover** from the DSH sidebar. The panel is titled **DSH Discover**. To migrate, install and enable `dsh-discover`, then uninstall `dsh-super-star` or `dsh-super-start` from the same profile.
 
 ## Explore the dashboard
 
 | Tab | What it shows |
 | --- | --- |
-| GitHub Stars | Weekly and all-time rankings, repository discovery, and star-history comparisons for up to five repositories |
+| GitHub Star | Weekly and all-time rankings, repository discovery, and descriptions from GitHub |
 | Agent Skills | Install and download rankings from Skills.sh and ClawHub |
 | MCP | Projects and servers from GitHub, Glama, and the official MCP Registry |
 | Official DSH plugins | Plugins marked official by the current host and their enabled status |
 | Community DSH plugins | Recent download rankings and all-time GitHub star rankings |
 
-Each tab supports search and loads more results as you scroll. Rankings follow the metrics and availability of their sources. The interface supports English, Simplified Chinese, Japanese, Spanish, French, German, Russian, and Brazilian Portuguese. Change the language under **Settings → General → Language**.
+Each tab supports search and loads more results as you scroll. Entries display descriptions from their sources when available. The GitHub Star Pyramid explains the star threshold for each tier.
+
+Click **+** next to any entry to open a new DSH session with its source link and a short prompt in the composer. The draft is ready to edit and send.
+
+The sidebar and panel controls support English, Simplified Chinese, Japanese, Spanish, French, German, Russian, and Brazilian Portuguese. Change the language under **Settings → General → Language**.
 
 ## Develop
 

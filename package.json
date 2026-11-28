@@ -1,14 +1,14 @@
 {
-  "name": "dsh-super-star",
-  "version": "0.4.0",
-  "description": "Super-Star · GitHub、Skills、MCP 与 DSH 插件榜单",
+  "name": "dsh-discover",
+  "version": "0.7.0",
+  "description": "DSH Discover · GitHub、Skills、MCP 与 DSH 插件榜单",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/asun-labs/dsh-super-star.git"
+    "url": "git+https://github.com/asun-labs/dsh-discover.git"
   },
-  "homepage": "https://github.com/asun-labs/dsh-super-star#readme",
+  "homepage": "https://github.com/asun-labs/dsh-discover#readme",
   "bugs": {
-    "url": "https://github.com/asun-labs/dsh-super-star/issues"
+    "url": "https://github.com/asun-labs/dsh-discover/issues"
   },
   "type": "module",
   "exports": {
@@ -27,7 +27,8 @@
       "inject": [
         "@deepseek-ai/dsh-client-ui-renderer",
         "@deepseek-ai/dsh-client-ui-layout",
-        "@deepseek-ai/dsh-client-locale"
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }
   }
