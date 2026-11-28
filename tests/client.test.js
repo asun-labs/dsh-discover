@@ -80,12 +80,9 @@ test('client entry registers DSH slots, reads the shared API route and disposes 
   assert.equal(records[0].options.name, 'main')
   assert.equal(records[1].options.name, 'sidebar.panellist')
   assert.equal(records[1].options.id, 'dsh-discover')
+  assert.equal(records[1].options.label, 'DSH Discover')
   assert.equal(style.dataset.plugin, manifest.name)
   const locales = ['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh']
-  const sidebarLabels = {
-    de: 'Entdecken', en: 'Discover', es: 'Descubrir', fr: 'Découvrir',
-    ja: 'ランキング探索', pt: 'Descobrir', ru: 'Обзор', zh: '发现榜单',
-  }
   assert.deepEqual(Object.keys(translations).sort(), locales)
   const placeholders = text => (text.match(/\{\w+\}/g) ?? []).sort()
   for (const locale of locales) {
@@ -98,8 +95,6 @@ test('client entry registers DSH slots, reads the shared API route and disposes 
     const { meta } = JSON.parse(readFileSync(new URL('../locale/' + locale + '.json', import.meta.url)))
     assert.equal(meta.title, 'DSH Discover')
     assert(meta.description.trim(), locale)
-    snapshot = { active: locale }
-    assert.equal(records[1].options.label(), sidebarLabels[locale])
   }
   const payload = { feed: 'weekly', page: 2, cursor: 'a&b', query: '终端 git' }
   const signal = new AbortController().signal

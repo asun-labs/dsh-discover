@@ -7,7 +7,6 @@ window.__ModuleLoader__.load({
     const home = 'https://www.star-history.com/'
     const messages = {
       zh: {
-        sidebarLabel: '发现榜单',
         github: 'GitHub Star',
         skills: 'Skill 排行',
         mcp: 'MCP 排行',
@@ -76,7 +75,6 @@ window.__ModuleLoader__.load({
         sources: '榜单数据源',
       },
       en: {
-        sidebarLabel: 'Discover',
         github: 'GitHub Star',
         skills: 'Skill Rankings',
         mcp: 'MCP Rankings',
@@ -145,7 +143,6 @@ window.__ModuleLoader__.load({
         sources: 'Ranking sources',
       },
       ja: {
-        sidebarLabel: 'ランキング探索',
         github: 'GitHub Star',
         skills: 'スキルランキング',
         mcp: 'MCP ランキング',
@@ -214,7 +211,6 @@ window.__ModuleLoader__.load({
         sources: 'ランキングのソース',
       },
       es: {
-        sidebarLabel: 'Descubrir',
         github: 'GitHub Star',
         skills: 'Clasificación de skills',
         mcp: 'Clasificación de MCP',
@@ -283,7 +279,6 @@ window.__ModuleLoader__.load({
         sources: 'Fuentes de la clasificación',
       },
       fr: {
-        sidebarLabel: 'Découvrir',
         github: 'GitHub Star',
         skills: 'Classement des skills',
         mcp: 'Classement MCP',
@@ -352,7 +347,6 @@ window.__ModuleLoader__.load({
         sources: 'Sources du classement',
       },
       de: {
-        sidebarLabel: 'Entdecken',
         github: 'GitHub Star',
         skills: 'Skill-Rangliste',
         mcp: 'MCP-Rangliste',
@@ -421,7 +415,6 @@ window.__ModuleLoader__.load({
         sources: 'Ranglistenquellen',
       },
       ru: {
-        sidebarLabel: 'Обзор',
         github: 'GitHub Star',
         skills: 'Рейтинг навыков',
         mcp: 'Рейтинг MCP',
@@ -490,7 +483,6 @@ window.__ModuleLoader__.load({
         sources: 'Источники рейтинга',
       },
       pt: {
-        sidebarLabel: 'Descobrir',
         github: 'GitHub Star',
         skills: 'Ranking de skills',
         mcp: 'Ranking de MCP',
@@ -815,7 +807,7 @@ window.__ModuleLoader__.load({
       }, brand + ' styles')
       ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: namespace }, Discover))
       ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-        name: 'sidebar.panellist', id: namespace, label: () => t('sidebarLabel'), order: 116,
+        name: 'sidebar.panellist', id: namespace, label: brand, order: 116,
       }, icon))
     }
 

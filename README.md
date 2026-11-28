@@ -9,30 +9,30 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/readme/dsh-discover-desktop.png" width="960" alt="从 DSH 左栏的发现榜单打开 DSH Discover，顶部是五个菜单和搜索框，周榜在每行中间显示 GitHub 仓库简介">
+  <img src="docs/images/readme/dsh-discover-desktop.png" width="960" alt="从 DSH 左栏打开 DSH Discover，顶部是五个菜单和搜索框，周榜在每行中间显示 GitHub 仓库简介">
 </p>
 
-<p align="center"><sub>DSH Discover v0.7.0 · Windows DSH NEXT 2.0.24</sub></p>
+<p align="center"><sub>DSH Discover v0.7.1 · Windows DSH NEXT 2.0.24</sub></p>
 
 ## 安装
 
-适用于 DSH Desktop 和 DSH Web，最低 DSH 版本为 `0.2.2-rc.3`。[直接下载 dsh-discover-0.7.0.tgz](https://github.com/asun-labs/dsh-discover/releases/download/v0.7.0/dsh-discover-0.7.0.tgz)
+适用于 DSH Desktop 和 DSH Web，最低 DSH 版本为 `0.2.2-rc.3`。[直接下载 dsh-discover-0.7.1.tgz](https://github.com/asun-labs/dsh-discover/releases/download/v0.7.1/dsh-discover-0.7.1.tgz)
 
-- **DSH Desktop** — 打开 **插件 → 添加插件**，输入 `file:` 加上下载文件的绝对路径，如 `file:C:/Users/你的用户名/Downloads/dsh-discover-0.7.0.tgz`。安装完成后点 **立即启用**。
+- **DSH Desktop** — 打开 **插件 → 添加插件**，输入 `file:` 加上下载文件的绝对路径，如 `file:C:/Users/你的用户名/Downloads/dsh-discover-0.7.1.tgz`。安装完成后点 **立即启用**。
 - **DSH Web** — 在保存安装包的目录运行以下命令。
 
 ```sh
-dsh plugin --profile web add "file:./dsh-discover-0.7.0.tgz"
+dsh plugin --profile web add "file:./dsh-discover-0.7.1.tgz"
 dsh web
 ```
 
-启用后，从 DSH 左栏打开 **发现榜单**。英文界面中的入口叫 **Discover**，面板标题为 **DSH Discover**。
+启用后，从 DSH 左栏打开 **DSH Discover**。
 
 从旧版迁移时，在当前 DSH profile 安装并启用 `dsh-discover`，再卸载旧包 `dsh-super-star` 或 `dsh-super-start`。
 
 ## 界面语言
 
-DSH Discover 支持 **简体中文、英语、日语、西班牙语、法语、德语、俄语和巴西葡萄牙语**。在 DSH 的 **设置 → 通用 → 语言** 切换后，左栏入口和榜单界面会立即更新，并保留当前榜单和搜索词。
+DSH Discover 支持 **简体中文、英语、日语、西班牙语、法语、德语、俄语和巴西葡萄牙语**。在 DSH 的 **设置 → 通用 → 语言** 切换后，榜单界面会立即更新，并保留当前榜单和搜索词。
 
 未手动选择语言时，DSH Desktop 跟随系统语言偏好，DSH Web 跟随浏览器语言偏好。日期和数字按当前语言格式显示，缺少的界面译文回退到英语。官方插件条目使用其提供的译文，外部榜单保留来源发布的内容。
 
