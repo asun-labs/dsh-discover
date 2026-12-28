@@ -1,6 +1,6 @@
 {
   "name": "dsh-discover",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "DSH Discover · GitHub、Skills、MCP 与 DSH 插件榜单",
   "repository": {
     "type": "git",
@@ -18,7 +18,7 @@
     "./locale/*": "./locale/*"
   },
   "files": ["src", "locale", "cordis.patch.yml", "README.md"],
-  "engines": { "node": "^22.19.0 || >=24.0.0", "dsh": ">=0.2.2-rc.3 <0.3.0" },
+  "engines": { "node": "^22.19.0 || >=24.0.0", "dsh": ">=0.2.2-rc.3 <0.3.0 || 0.3.0-rc.4" },
   "scripts": { "test": "node --test" },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },

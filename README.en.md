@@ -47,4 +47,6 @@ npm test
 npm pack --dry-run
 ```
 
+Set `DSH_HOST_ROOT` to a host project directory with DSH dependencies installed to include the shared route, access control and unloading test. Verified with DSH 0.3.0-rc.4.
+
 See the [Chinese README](README.md) for source links and tested DSH versions.
